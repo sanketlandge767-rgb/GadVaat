@@ -1,0 +1,44 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ fort_name }} | गडVaat</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <header>
+        <h1>गडVaat</h1>
+
+        <nav>
+            <a href="/">Home</a>
+            <a href="/#forts">Explore Forts</a>
+        </nav>
+    </header>
+
+    <main>
+        <h2>{{ fort_name }} Fort</h2>
+
+        <p>
+            Welcome to {{ fort_name }}!
+            Explore its history, trekking routes and beautiful views
+            with गडVaat.
+        </p>
+
+        <button onclick="window.location.href='/'">
+            Back to Home
+        </button>
+    </main>
+
+    <section id="about">
+        <h2>आपला महाराष्ट्र, आपले गड!</h2>
+        <p>प्रत्येक गडाची वाट, आता तुमच्या हातात!</p>
+    </section>
+
+</body>
+</html>
