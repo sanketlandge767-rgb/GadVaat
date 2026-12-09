@@ -13,123 +13,214 @@
 
 <body>
 
-    <!-- Navigation Bar -->
+    <!-- Navigation -->
     <header>
+
         <h1>गडVaat</h1>
 
         <nav>
-            <a href="#home">Home</a>
-            <a href="#forts">Explore Forts</a>
-            <a href="#about">About</a>
+            <a href="#home"
+               data-en="Home"
+               data-mr="मुख्यपृष्ठ"
+               data-hi="होम">Home</a>
+
+            <a href="#forts"
+               data-en="Explore Forts"
+               data-mr="गड शोधा"
+               data-hi="किले खोजें">Explore Forts</a>
+
+            <a href="#about"
+               data-en="About"
+               data-mr="आमच्याबद्दल"
+               data-hi="हमारे बारे में">About</a>
         </nav>
+
+        <div class="header-controls">
+
+            <select id="languageSwitcher" aria-label="Select language">
+                <option value="en">English</option>
+                <option value="mr">मराठी</option>
+                <option value="hi">हिंदी</option>
+            </select>
+
+            <button id="themeSwitcher" type="button">🌙 Dark</button>
+
+        </div>
+
     </header>
 
     <!-- Hero Section -->
     <main id="home">
 
-        <h2>सह्याद्रीची भटकंती, आता तुमच्या हातात!</h2>
+        <h2
+            data-en="Explore the Sahyadri Mountains!"
+            data-mr="सह्याद्रीची भटकंती, आता तुमच्या हातात!"
+            data-hi="सह्याद्री की सैर, अब आपके हाथों में!">
+            Explore the Sahyadri Mountains!
+        </h2>
 
-        <p>
-            Discover Maharashtra's historic forts
-            and explore their beautiful trekking trails.
+        <p
+            data-en="Discover Maharashtra's historic forts and explore their beautiful trekking trails."
+            data-mr="महाराष्ट्रातील ऐतिहासिक गड-किल्ले शोधा आणि त्यांच्या सुंदर ट्रेकिंग वाटांचा अनुभव घ्या."
+            data-hi="महाराष्ट्र के ऐतिहासिक किलों को जानें और उनके खूबसूरत ट्रेकिंग रास्तों का आनंद लें।">
+            Discover Maharashtra's historic forts and explore their beautiful trekking trails.
         </p>
 
-        <input type="text" placeholder="Search forts...">
+        <input
+            type="text"
+            id="fortSearch"
+            placeholder="Search forts..."
+            data-en-placeholder="Search forts..."
+            data-mr-placeholder="गड शोधा..."
+            data-hi-placeholder="किले खोजें...">
 
-        <button onclick="document.getElementById('forts').scrollIntoView({behavior:'smooth'})">
+        <button
+            onclick="document.getElementById('forts').scrollIntoView({behavior:'smooth'})"
+            data-en="Explore Forts"
+            data-mr="गड शोधा"
+            data-hi="किले खोजें">
             Explore Forts
         </button>
 
     </main>
 
-    <!-- Explore Forts Section -->
+    <!-- Explore Forts -->
     <section id="forts">
 
-        <h2>Explore Maharashtra Forts</h2>
+        <h2
+            data-en="Explore Maharashtra Forts"
+            data-mr="महाराष्ट्रातील गड-किल्ले"
+            data-hi="महाराष्ट्र के किले खोजें">
+            Explore Maharashtra Forts
+        </h2>
 
-        <p>महाराष्ट्रातील ऐतिहासिक गड-किल्ले शोधा!</p>
+        <p
+            data-en="Discover the historic forts of Maharashtra!"
+            data-mr="महाराष्ट्रातील ऐतिहासिक गड-किल्ले शोधा!"
+            data-hi="महाराष्ट्र के ऐतिहासिक किलों को खोजें!">
+            Discover the historic forts of Maharashtra!
+        </p>
 
         <div class="fort-container">
 
-            <!-- Sinhagad Fort -->
+            <!-- Sinhagad -->
             <div class="fort-card">
 
                 <img
                     src="https://commons.wikimedia.org/wiki/Special:FilePath/Sinhagadfort.jpg"
                     alt="Sinhagad Fort"
-                    loading="lazy"
-                >
+                    loading="lazy">
 
-                <h3>Sinhagad Fort</h3>
-                <p>सिंहगड किल्ला</p>
-                <p>Location: Pune, Maharashtra</p>
+                <h3
+                    data-en="Sinhagad Fort"
+                    data-mr="सिंहगड किल्ला"
+                    data-hi="सिंहगढ़ किला">
+                    Sinhagad Fort
+                </h3>
 
-                <button onclick="window.location.href='/fort/Sinhagad'">
+                <p
+                    data-en="Location: Pune, Maharashtra"
+                    data-mr="ठिकाण: पुणे, महाराष्ट्र"
+                    data-hi="स्थान: पुणे, महाराष्ट्र">
+                    Location: Pune, Maharashtra
+                </p>
+
+                <button
+                    onclick="window.location.href='/fort/Sinhagad'"
+                    data-en="Explore More"
+                    data-mr="अधिक माहिती"
+                    data-hi="और जानें">
                     Explore More
                 </button>
 
                 <p>
-                    <small>
-                        Photo:
-                        <a href="https://commons.wikimedia.org/wiki/File:Sinhagadfort.jpg" target="_blank">
-                            Wikimedia Commons
-                        </a>
+                    <small
+                        data-en="Photo: Wikimedia Commons"
+                        data-mr="छायाचित्र: विकिमीडिया कॉमन्स"
+                        data-hi="फोटो: विकिमीडिया कॉमन्स">
+                        Photo: Wikimedia Commons
                     </small>
                 </p>
 
             </div>
 
-            <!-- Rajgad Fort -->
+            <!-- Rajgad -->
             <div class="fort-card">
 
                 <img
                     src="https://commons.wikimedia.org/wiki/Special:FilePath/Rajgad_Fort_%2886768%29.jpg"
                     alt="Rajgad Fort"
-                    loading="lazy"
-                >
+                    loading="lazy">
 
-                <h3>Rajgad Fort</h3>
-                <p>राजगड किल्ला</p>
-                <p>Location: Pune, Maharashtra</p>
+                <h3
+                    data-en="Rajgad Fort"
+                    data-mr="राजगड किल्ला"
+                    data-hi="राजगढ़ किला">
+                    Rajgad Fort
+                </h3>
 
-                <button onclick="window.location.href='/fort/Rajgad'">
+                <p
+                    data-en="Location: Pune, Maharashtra"
+                    data-mr="ठिकाण: पुणे, महाराष्ट्र"
+                    data-hi="स्थान: पुणे, महाराष्ट्र">
+                    Location: Pune, Maharashtra
+                </p>
+
+                <button
+                    onclick="window.location.href='/fort/Rajgad'"
+                    data-en="Explore More"
+                    data-mr="अधिक माहिती"
+                    data-hi="और जानें">
                     Explore More
                 </button>
 
                 <p>
-                    <small>
-                        Photo:
-                        <a href="https://commons.wikimedia.org/wiki/File:Rajgad_Fort_(86768).jpg" target="_blank">
-                            Wikimedia Commons
-                        </a>
+                    <small
+                        data-en="Photo: Wikimedia Commons"
+                        data-mr="छायाचित्र: विकिमीडिया कॉमन्स"
+                        data-hi="फोटो: विकिमीडिया कॉमन्स">
+                        Photo: Wikimedia Commons
                     </small>
                 </p>
 
             </div>
 
-            <!-- Torna Fort -->
+            <!-- Torna -->
             <div class="fort-card">
 
                 <img
                     src="https://commons.wikimedia.org/wiki/Special:FilePath/Torna_fort_view_from_Rajgad.jpg"
                     alt="Torna Fort"
-                    loading="lazy"
-                >
+                    loading="lazy">
 
-                <h3>Torna Fort</h3>
-                <p>तोरणा किल्ला</p>
-                <p>Location: Pune, Maharashtra</p>
+                <h3
+                    data-en="Torna Fort"
+                    data-mr="तोरणा किल्ला"
+                    data-hi="तोरणा किला">
+                    Torna Fort
+                </h3>
 
-                <button onclick="window.location.href='/fort/Torna'">
+                <p
+                    data-en="Location: Pune, Maharashtra"
+                    data-mr="ठिकाण: पुणे, महाराष्ट्र"
+                    data-hi="स्थान: पुणे, महाराष्ट्र">
+                    Location: Pune, Maharashtra
+                </p>
+
+                <button
+                    onclick="window.location.href='/fort/Torna'"
+                    data-en="Explore More"
+                    data-mr="अधिक माहिती"
+                    data-hi="और जानें">
                     Explore More
                 </button>
 
                 <p>
-                    <small>
-                        Photo:
-                        <a href="https://commons.wikimedia.org/wiki/File:Torna_fort_view_from_Rajgad.jpg" target="_blank">
-                            Wikimedia Commons
-                        </a>
+                    <small
+                        data-en="Photo: Wikimedia Commons"
+                        data-mr="छायाचित्र: विकिमीडिया कॉमन्स"
+                        data-hi="फोटो: विकिमीडिया कॉमन्स">
+                        Photo: Wikimedia Commons
                     </small>
                 </p>
 
@@ -139,19 +230,25 @@
 
     </section>
 
-    <!-- About Section -->
+    <!-- About -->
     <section id="about">
 
-        <h2>आपला महाराष्ट्र, आपले गड!</h2>
+        <h2
+            data-en="Our Maharashtra, Our Forts!"
+            data-mr="आपला महाराष्ट्र, आपले गड!"
+            data-hi="हमारा महाराष्ट्र, हमारे किले!">
+            Our Maharashtra, Our Forts!
+        </h2>
 
-        <p>
-            Discover the history, beauty and adventure
-            of Maharashtra forts with गडVaat.
+        <p
+            data-en="Discover the history, beauty and adventure of Maharashtra forts with GadVaat."
+            data-mr="गडवाटसह महाराष्ट्रातील गड-किल्ल्यांचा इतिहास, सौंदर्य आणि साहस अनुभवा."
+            data-hi="गडवाट के साथ महाराष्ट्र के किलों का इतिहास, सुंदरता और रोमांच जानें।">
+            Discover the history, beauty and adventure of Maharashtra forts with GadVaat.
         </p>
 
     </section>
 
-    <!-- JavaScript -->
     <script src="{{ url_for('static', filename='js/script.js') }}"></script>
 
 </body>

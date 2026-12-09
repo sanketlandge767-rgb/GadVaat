@@ -4,41 +4,819 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ fort.name.en }} | गडVaat</title>
 
-    <title>{{ fort_name }} | गडVaat</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7f4;
+            color: #26372c;
+            line-height: 1.7;
+            transition: 0.3s;
+        }
+
+        header {
+            background: #174d32;
+            color: white;
+            padding: 15px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo {
+            font-size: 27px;
+            font-weight: bold;
+        }
+
+        nav {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        button, select {
+            padding: 9px 13px;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, #174d32, #57966b);
+            color: white;
+            text-align: center;
+            padding: 75px 20px;
+        }
+
+        .hero h1 {
+            font-size: clamp(32px, 5vw, 52px);
+            margin-bottom: 10px;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1150px;
+            margin: 30px auto;
+        }
+
+        .section {
+            background: white;
+            padding: 28px;
+            margin-bottom: 25px;
+            border-radius: 13px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        }
+
+        .section h2 {
+            color: #247344;
+            margin-bottom: 18px;
+            font-size: 25px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 15px;
+        }
+
+        .info-card, .spot-card {
+            background: #edf5ee;
+            padding: 18px;
+            border-radius: 10px;
+        }
+
+        .info-card strong {
+            display: block;
+            color: #247344;
+            margin-bottom: 5px;
+        }
+
+        .history-item {
+            margin-bottom: 17px;
+            padding-left: 15px;
+            border-left: 3px solid #3d9459;
+        }
+
+        .spot-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+        }
+
+        .spot-card h3 {
+            color: #247344;
+            margin-bottom: 8px;
+        }
+
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+        }
+
+        .gallery-photo {
+            height: 220px;
+            overflow: hidden;
+            border-radius: 12px;
+            cursor: pointer;
+            background: #ddd;
+        }
+
+        .gallery-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s;
+        }
+
+        .gallery-photo img:hover {
+            transform: scale(1.06);
+        }
+
+        #fortMap {
+            width: 100%;
+            height: 400px;
+            border-radius: 12px;
+            margin-top: 18px;
+            z-index: 1;
+        }
+
+        .map-link {
+            display: inline-block;
+            margin-top: 15px;
+            background: #247344;
+            color: white;
+            padding: 10px 18px;
+            border-radius: 7px;
+            text-decoration: none;
+        }
+
+        .safety-list {
+            padding-left: 22px;
+        }
+
+        .safety-list li {
+            margin-bottom: 10px;
+        }
+
+        footer {
+            background: #174d32;
+            color: white;
+            text-align: center;
+            padding: 22px;
+        }
+
+        /* PHOTO VIEWER */
+
+        .photo-viewer {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.95);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .photo-viewer.active {
+            display: flex;
+        }
+
+        .photo-viewer img {
+            max-width: 80%;
+            max-height: 82vh;
+            object-fit: contain;
+        }
+
+        .viewer-button {
+            position: absolute;
+            color: white;
+            background: rgba(255,255,255,0.2);
+            font-size: 26px;
+            padding: 10px 17px;
+        }
+
+        .close-viewer {
+            top: 20px;
+            right: 25px;
+        }
+
+        .prev-photo {
+            left: 20px;
+        }
+
+        .next-photo {
+            right: 20px;
+        }
+
+        /* DARK MODE */
+
+        body.dark-mode {
+            background: #121a16;
+            color: #f1f5f2;
+        }
+
+        body.dark-mode header,
+        body.dark-mode footer {
+            background: #101c16;
+        }
+
+        body.dark-mode .section {
+            background: #18231d;
+            color: #f1f5f2;
+        }
+
+        body.dark-mode .section h2 {
+            color: #83c99a;
+        }
+
+        body.dark-mode .info-card,
+        body.dark-mode .spot-card {
+            background: #24332a;
+            color: white;
+        }
+
+        body.dark-mode .info-card strong,
+        body.dark-mode .spot-card h3 {
+            color: #83c99a;
+        }
+
+        /* ADVANCED TREKKING DETAILS */
+
+        .trek-detail-note {
+            margin-top: 16px;
+            padding: 12px 15px;
+            border-left: 4px solid #d49b35;
+            background: #fff7e6;
+            border-radius: 7px;
+            color: #60491e;
+        }
+
+        .trek-list {
+            padding-left: 22px;
+            margin-top: 10px;
+        }
+
+        .trek-list li {
+            margin-bottom: 10px;
+            padding-left: 4px;
+        }
+
+        .checkpoint-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .checkpoint-item {
+            background: #edf5ee;
+            border-radius: 9px;
+            padding: 14px;
+            border-left: 4px solid #3d9459;
+        }
+
+        .checkpoint-number {
+            display: inline-flex;
+            width: 27px;
+            height: 27px;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: #247344;
+            color: white;
+            font-weight: bold;
+            margin-right: 7px;
+        }
+
+        body.dark-mode .checkpoint-item {
+            background: #24332a;
+            color: white;
+        }
+
+        body.dark-mode .trek-detail-note {
+            background: #3a3020;
+            color: #ffe6ad;
+        }
+
+        /* GPX TRAIL UPLOAD */
+
+        .gpx-upload-box {
+            margin-top: 20px;
+            padding: 18px;
+            background: #edf5ee;
+            border-radius: 10px;
+        }
+
+        .gpx-upload-box h3 {
+            color: #247344;
+            margin-bottom: 8px;
+        }
+
+        .gpx-upload-box input {
+            display: block;
+            width: 100%;
+            margin-top: 12px;
+            padding: 10px;
+            border: 1px solid #b8cdbd;
+            border-radius: 7px;
+            background: white;
+            color: #26372c;
+        }
+
+        #gpxStatus {
+            margin-top: 12px;
+            font-weight: bold;
+            overflow-wrap: anywhere;
+        }
+
+        body.dark-mode .gpx-upload-box {
+            background: #24332a;
+            color: white;
+        }
+
+        body.dark-mode .gpx-upload-box h3 {
+            color: #83c99a;
+        }
+
+        body.dark-mode .gpx-upload-box input {
+            background: #18231d;
+            color: white;
+            border-color: #526b59;
+        }
+
+        @media(max-width: 650px) {
+            header {
+                justify-content: center;
+            }
+
+            nav {
+                justify-content: center;
+            }
+
+            .section {
+                padding: 20px;
+            }
+
+            #fortMap {
+                height: 300px;
+            }
+
+            .photo-viewer img {
+                max-width: 90%;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-    <header>
-        <h1>गडVaat</h1>
+<header>
+    <div class="logo">गडVaat</div>
 
-        <nav>
-            <a href="/">Home</a>
-            <a href="/#forts">Explore Forts</a>
-        </nav>
-    </header>
+    <nav>
+        <a href="/"
+           data-en="Home"
+           data-mr="मुख्यपृष्ठ"
+           data-hi="होम">Home</a>
 
-    <main>
-        <h2>{{ fort_name }} Fort</h2>
+        <a href="/#explore"
+           data-en="Explore Forts"
+           data-mr="किल्ले शोधा"
+           data-hi="किले देखें">Explore Forts</a>
 
-        <p>
-            Welcome to {{ fort_name }}!
-            Explore its history, trekking routes and beautiful views
-            with गडVaat.
+        <select id="languageSwitcher">
+            <option value="en">English</option>
+            <option value="mr">मराठी</option>
+            <option value="hi">हिन्दी</option>
+        </select>
+
+        <button id="themeSwitcher">Dark Mode</button>
+    </nav>
+</header>
+
+<section class="hero">
+    <h1>{{ fort.name.en }}</h1>
+    <p>{{ fort.location.en }}</p>
+
+    <p style="margin-top:12px;"
+       data-en="Discover the history, beauty and trekking experience."
+       data-mr="इतिहास, सौंदर्य आणि ट्रेकिंगचा अनुभव जाणून घ्या."
+       data-hi="इतिहास, सुंदरता और ट्रेकिंग का अनुभव जानें.">
+       Discover the history, beauty and trekking experience.
+    </p>
+</section>
+
+<main class="container">
+
+    <section class="section">
+        <h2 data-en="Basic Information"
+            data-mr="मूलभूत माहिती"
+            data-hi="बुनियादी जानकारी">Basic Information</h2>
+
+        <div class="info-grid">
+
+            <div class="info-card">
+                <strong data-en="Fort Name" data-mr="किल्ल्याचे नाव" data-hi="किले का नाम">Fort Name</strong>
+                <span data-en="{{ fort.name.en }}" data-mr="{{ fort.name.mr }}" data-hi="{{ fort.name.hi }}">{{ fort.name.en }}</span>
+            </div>
+
+            <div class="info-card">
+                <strong data-en="Location" data-mr="स्थान" data-hi="स्थान">Location</strong>
+                <span data-en="{{ fort.location.en }}" data-mr="{{ fort.location.mr }}" data-hi="{{ fort.location.hi }}">{{ fort.location.en }}</span>
+            </div>
+
+            <div class="info-card">
+                <strong data-en="Height" data-mr="उंची" data-hi="ऊंचाई">Height</strong>
+                <span data-en="{{ fort.height.en }}" data-mr="{{ fort.height.mr }}" data-hi="{{ fort.height.hi }}">{{ fort.height.en }}</span>
+            </div>
+
+            <div class="info-card">
+                <strong data-en="Base Village" data-mr="पायथ्याचे गाव" data-hi="आधार गांव">Base Village</strong>
+                <span data-en="{{ fort.base_village.en }}" data-mr="{{ fort.base_village.mr }}" data-hi="{{ fort.base_village.hi }}">{{ fort.base_village.en }}</span>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="section">
+        <h2 data-en="Detailed History" data-mr="सविस्तर इतिहास" data-hi="विस्तृत इतिहास">Detailed History</h2>
+
+        {% for paragraph in fort.history %}
+        <div class="history-item">
+            <p data-en="{{ paragraph.en }}" data-mr="{{ paragraph.mr }}" data-hi="{{ paragraph.hi }}">{{ paragraph.en }}</p>
+        </div>
+        {% endfor %}
+    </section>
+
+    <section class="section">
+        <h2 data-en="Places to Visit" data-mr="भेट देण्याची ठिकाणे" data-hi="घूमने की जगहें">Places to Visit</h2>
+
+        <div class="spot-list">
+            {% for spot in fort.spots %}
+            <div class="spot-card">
+                <h3 data-en="{{ spot.name.en }}" data-mr="{{ spot.name.mr }}" data-hi="{{ spot.name.hi }}">{{ spot.name.en }}</h3>
+                <p data-en="{{ spot.description.en }}" data-mr="{{ spot.description.mr }}" data-hi="{{ spot.description.hi }}">{{ spot.description.en }}</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="section">
+        <h2 data-en="Fort Photo Gallery" data-mr="किल्ल्याचे फोटो" data-hi="किले की फोटो गैलरी">Fort Photo Gallery</h2>
+
+        <div class="gallery">
+
+            {% if "sinhagad" in fort.name.en.lower() %}
+
+            <div class="gallery-photo">
+                <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Sinhagadfort.jpg" alt="Sinhagad Fort">
+            </div>
+
+            <div class="gallery-photo">
+                <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Sinhagadpune.jpg" alt="Sinhagad Fort view">
+            </div>
+
+            <div class="gallery-photo">
+                <img src="https://commons.wikimedia.org/wiki/Special:FilePath/View_from_Sinhgad_Fort%2C_Pune.jpg" alt="Sinhagad landscape">
+            </div>
+
+            {% elif "rajgad" in fort.name.en.lower() %}
+
+            <div class="gallery-photo">
+                <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Rajgad_Fort_%2886768%29.jpg" alt="Rajgad Fort">
+            </div>
+
+            <div class="gallery-photo">
+                <img src="https://media.assettype.com/outlooktraveller%2F2024-05%2Fb605bf2e-80fa-4439-97bf-3a6582f2db3e%2FPali_Darwaza_Rajgad.jpg" alt="Rajgad entrance">
+            </div>
+
+            <div class="gallery-photo">
+                <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Rajgad_Fort.jpg" alt="Rajgad landscape">
+            </div>
+
+            {% elif "torna" in fort.name.en.lower() %}
+
+            <div class="gallery-photo">
+                <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Torna_fort_view_from_Rajgad.jpg" alt="Torna Fort">
+            </div>
+
+            <div class="gallery-photo">
+                <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Torna_Fort.jpg" alt="Torna Fort view">
+            </div>
+
+            <div class="gallery-photo">
+                <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Torna_fort.jpg" alt="Torna landscape">
+            </div>
+
+            {% endif %}
+
+        </div>
+    </section>
+
+    <!-- INTERACTIVE MAP -->
+
+    <section class="section">
+        <h2 data-en="Fort Location Map"
+            data-mr="किल्ल्याचे स्थान नकाशावर"
+            data-hi="किले का स्थान मानचित्र पर">Fort Location Map</h2>
+
+        <p data-en="Explore the approximate fort location on the map."
+           data-mr="नकाशावर किल्ल्याचे अंदाजे स्थान पहा."
+           data-hi="मानचित्र पर किले का अनुमानित स्थान देखें.">
+           Explore the approximate fort location on the map.
         </p>
 
-        <button onclick="window.location.href='/'">
-            Back to Home
-        </button>
-    </main>
+        <div id="fortMap" data-fort-name="{{ fort.name.en }}"></div>
 
-    <section id="about">
-        <h2>आपला महाराष्ट्र, आपले गड!</h2>
-        <p>प्रत्येक गडाची वाट, आता तुमच्या हातात!</p>
+        <a id="openMapLink" class="map-link" href="#" target="_blank" rel="noopener"
+           data-en="Open in Google Maps"
+           data-mr="Google Maps मध्ये उघडा"
+           data-hi="Google Maps में खोलें">Open in Google Maps</a>
+
+        <div class="gpx-upload-box">
+            <h3 data-en="Upload Trekking Trail (GPX)"
+                data-mr="ट्रेकिंग मार्ग अपलोड करा (GPX)"
+                data-hi="ट्रेकिंग ट्रेल अपलोड करें (GPX)">Upload Trekking Trail (GPX)</h3>
+
+            <p data-en="Select a GPX file recorded from your trek to display its actual GPS trail on this map."
+               data-mr="तुमच्या ट्रेकदरम्यान रेकॉर्ड केलेली GPX फाइल निवडा. तिचा GPS मार्ग या नकाशावर दिसेल."
+               data-hi="अपने ट्रेक के दौरान रिकॉर्ड की गई GPX फाइल चुनें। उसका GPS रास्ता इस मानचित्र पर दिखाई देगा.">
+                Select a GPX file recorded from your trek to display its actual GPS trail on this map.
+            </p>
+
+            <input type="file" id="gpxUpload" accept=".gpx,application/gpx+xml">
+
+            <p id="gpxStatus" role="status" aria-live="polite"
+               data-en="No GPX trail loaded yet."
+               data-mr="अद्याप GPX मार्ग लोड केलेला नाही."
+               data-hi="अभी तक कोई GPX ट्रेल लोड नहीं हुई है.">No GPX trail loaded yet.</p>
+        </div>
     </section>
+
+    <section class="section">
+        <h2 data-en="Trekking Information" data-mr="ट्रेकिंग माहिती" data-hi="ट्रेकिंग की जानकारी">Trekking Information</h2>
+
+        <div class="info-grid">
+
+            <div class="info-card">
+                <strong data-en="Route" data-mr="मार्ग" data-hi="रास्ता">Route</strong>
+                <span data-en="{{ fort.trek.route.en }}" data-mr="{{ fort.trek.route.mr }}" data-hi="{{ fort.trek.route.hi }}">{{ fort.trek.route.en }}</span>
+            </div>
+
+            <div class="info-card">
+                <strong data-en="Distance" data-mr="अंतर" data-hi="दूरी">Distance</strong>
+                <span data-en="{{ fort.trek.distance.en }}" data-mr="{{ fort.trek.distance.mr }}" data-hi="{{ fort.trek.distance.hi }}">{{ fort.trek.distance.en }}</span>
+            </div>
+
+            <div class="info-card">
+                <strong data-en="Duration" data-mr="कालावधी" data-hi="समय">Duration</strong>
+                <span data-en="{{ fort.trek.duration.en }}" data-mr="{{ fort.trek.duration.mr }}" data-hi="{{ fort.trek.duration.hi }}">{{ fort.trek.duration.en }}</span>
+            </div>
+
+            <div class="info-card">
+                <strong data-en="Difficulty" data-mr="कठीणता" data-hi="कठिनाई">Difficulty</strong>
+                <span data-en="{{ fort.trek.difficulty.en }}" data-mr="{{ fort.trek.difficulty.mr }}" data-hi="{{ fort.trek.difficulty.hi }}">{{ fort.trek.difficulty.en }}</span>
+            </div>
+
+        </div>
+
+        <p style="margin-top:18px;"
+           data-en="{{ fort.trek.notes.en }}"
+           data-mr="{{ fort.trek.notes.mr }}"
+           data-hi="{{ fort.trek.notes.hi }}">{{ fort.trek.notes.en }}</p>
+    </section>
+
+    <section class="section">
+        <h2 data-en="Advanced Trekking Details"
+            data-mr="प्रगत ट्रेकिंग माहिती"
+            data-hi="विस्तृत ट्रेकिंग जानकारी">Advanced Trekking Details</h2>
+
+        <div class="info-grid">
+
+            <div class="info-card">
+                <strong data-en="Starting Point" data-mr="सुरुवातीचे ठिकाण" data-hi="शुरुआती स्थान">Starting Point</strong>
+                <span data-en="{{ fort.advanced_trek.start_point.en }}" data-mr="{{ fort.advanced_trek.start_point.mr }}" data-hi="{{ fort.advanced_trek.start_point.hi }}">{{ fort.advanced_trek.start_point.en }}</span>
+            </div>
+
+            <div class="info-card">
+                <strong data-en="Total Distance" data-mr="एकूण अंतर" data-hi="कुल दूरी">Total Distance</strong>
+                <span data-en="{{ fort.advanced_trek.distance.en }}" data-mr="{{ fort.advanced_trek.distance.mr }}" data-hi="{{ fort.advanced_trek.distance.hi }}">{{ fort.advanced_trek.distance.en }}</span>
+            </div>
+
+            <div class="info-card">
+                <strong data-en="Estimated Trekking Time" data-mr="अंदाजे ट्रेकिंग वेळ" data-hi="अनुमानित ट्रेकिंग समय">Estimated Trekking Time</strong>
+                <span data-en="{{ fort.advanced_trek.duration.en }}" data-mr="{{ fort.advanced_trek.duration.mr }}" data-hi="{{ fort.advanced_trek.duration.hi }}">{{ fort.advanced_trek.duration.en }}</span>
+            </div>
+
+            <div class="info-card">
+                <strong data-en="Elevation Gain" data-mr="चढाईची उंची" data-hi="ऊंचाई में वृद्धि">Elevation Gain</strong>
+                <span data-en="{{ fort.advanced_trek.elevation_gain.en }}" data-mr="{{ fort.advanced_trek.elevation_gain.mr }}" data-hi="{{ fort.advanced_trek.elevation_gain.hi }}">{{ fort.advanced_trek.elevation_gain.en }}</span>
+            </div>
+
+            <div class="info-card">
+                <strong data-en="Difficulty Level" data-mr="कठीणतेची पातळी" data-hi="कठिनाई स्तर">Difficulty Level</strong>
+                <span data-en="{{ fort.advanced_trek.difficulty.en }}" data-mr="{{ fort.advanced_trek.difficulty.mr }}" data-hi="{{ fort.advanced_trek.difficulty.hi }}">{{ fort.advanced_trek.difficulty.en }}</span>
+            </div>
+
+        </div>
+
+        <div style="margin-top:24px;">
+            <h3 data-en="Route Checkpoints" data-mr="मार्गावरील टप्पे" data-hi="रास्ते के पड़ाव">Route Checkpoints</h3>
+
+            <div class="checkpoint-list">
+                {% for checkpoint in fort.advanced_trek.checkpoints %}
+                <div class="checkpoint-item">
+                    <span class="checkpoint-number">{{ loop.index }}</span>
+                    <span data-en="{{ checkpoint.en }}" data-mr="{{ checkpoint.mr }}" data-hi="{{ checkpoint.hi }}">{{ checkpoint.en }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div style="margin-top:24px;">
+            <h3 data-en="Step-by-step Route Instructions"
+                data-mr="टप्प्याटप्प्याने मार्गदर्शन"
+                data-hi="चरण-दर-चरण रास्ते के निर्देश">Step-by-step Route Instructions</h3>
+
+            <ol class="trek-list">
+                {% for instruction in fort.advanced_trek.instructions %}
+                <li data-en="{{ instruction.en }}" data-mr="{{ instruction.mr }}" data-hi="{{ instruction.hi }}">{{ instruction.en }}</li>
+                {% endfor %}
+            </ol>
+        </div>
+
+        <p class="trek-detail-note"
+           data-en="Important: Distance, duration and elevation details are estimates and may vary with the selected route, weather and trekking pace. Confirm the trail locally before starting."
+           data-mr="महत्त्वाचे: अंतर, वेळ आणि चढाईची उंची अंदाजे आहेत. निवडलेला मार्ग, हवामान आणि चालण्याच्या वेगानुसार ते बदलू शकतात. ट्रेक सुरू करण्यापूर्वी स्थानिक पातळीवर मार्गाची खात्री करा."
+           data-hi="महत्वपूर्ण: दूरी, समय और ऊंचाई अनुमानित हैं। चुने गए रास्ते, मौसम और चलने की गति के अनुसार इनमें बदलाव हो सकता है। ट्रेक शुरू करने से पहले स्थानीय स्तर पर रास्ते की पुष्टि करें.">
+            Important: Distance, duration and elevation details are estimates and may vary with the selected route, weather and trekking pace. Confirm the trail locally before starting.
+        </p>
+    </section>
+
+    <section class="section">
+        <h2 data-en="Best Time to Visit"
+            data-mr="भेट देण्यासाठी सर्वोत्तम वेळ"
+            data-hi="घूमने का सबसे अच्छा समय">Best Time to Visit</h2>
+
+        <p data-en="{{ fort.best_time.en }}"
+           data-mr="{{ fort.best_time.mr }}"
+           data-hi="{{ fort.best_time.hi }}">{{ fort.best_time.en }}</p>
+    </section>
+
+    <section class="section">
+        <h2 data-en="Trekking Safety Tips"
+            data-mr="ट्रेकिंग सुरक्षितता सूचना"
+            data-hi="ट्रेकिंग सुरक्षा सुझाव">Trekking Safety Tips</h2>
+
+        <ul class="safety-list">
+            <li data-en="Carry enough drinking water." data-mr="पुरेसे पिण्याचे पाणी सोबत ठेवा." data-hi="पर्याप्त पीने का पानी साथ रखें.">Carry enough drinking water.</li>
+            <li data-en="Wear comfortable trekking shoes." data-mr="आरामदायक ट्रेकिंग शूज घाला." data-hi="आरामदायक ट्रेकिंग जूते पहनें.">Wear comfortable trekking shoes.</li>
+            <li data-en="Check weather conditions before starting." data-mr="ट्रेक सुरू करण्यापूर्वी हवामान तपासा." data-hi="ट्रेक शुरू करने से पहले मौसम जांचें.">Check weather conditions before starting.</li>
+            <li data-en="Avoid trekking alone in remote areas." data-mr="दुर्गम भागात एकट्याने ट्रेकिंग टाळा." data-hi="दूरदराज के क्षेत्रों में अकेले ट्रेकिंग न करें.">Avoid trekking alone in remote areas.</li>
+            <li data-en="Keep the fort clean. Do not throw plastic." data-mr="किल्ला स्वच्छ ठेवा. प्लास्टिक फेकू नका." data-hi="किले को साफ रखें. प्लास्टिक न फेंकें.">Keep the fort clean. Do not throw plastic.</li>
+        </ul>
+    </section>
+
+</main>
+
+<div class="photo-viewer" id="photoViewer">
+    <button class="viewer-button close-viewer" id="closeViewer">×</button>
+    <button class="viewer-button prev-photo" id="prevPhoto">❮</button>
+    <img id="viewerImage" src="" alt="Fort photo">
+    <button class="viewer-button next-photo" id="nextPhoto">❯</button>
+</div>
+
+<footer>
+    <p>© 2026 गडVaat | Explore Maharashtra's Forts</p>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<!-- MAP INITIALIZATION: RUNS BEFORE script.js -->
+
+<script>
+(function () {
+
+    const mapElement = document.getElementById("fortMap");
+    const fortName = mapElement.dataset.fortName;
+
+    let latitude = null;
+    let longitude = null;
+
+    if (fortName.toLowerCase().includes("sinhagad")) {
+        latitude = 18.36627;
+        longitude = 73.75587;
+    }
+    else if (fortName.toLowerCase().includes("rajgad")) {
+        latitude = 18.24599;
+        longitude = 73.68219;
+    }
+    else if (fortName.toLowerCase().includes("torna")) {
+        latitude = 18.27607;
+        longitude = 73.62271;
+    }
+
+    if (latitude !== null && typeof L !== "undefined") {
+
+        const map = L.map("fortMap").setView(
+            [latitude, longitude], 14
+        );
+
+        // Make map available to script.js
+        window.fortMapInstance = map;
+
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            attribution: "&copy; OpenStreetMap contributors"
+        }).addTo(map);
+
+        L.marker([latitude, longitude])
+            .addTo(map)
+            .bindPopup(fortName)
+            .openPopup();
+
+        document.getElementById("openMapLink").href =
+            "https://www.google.com/maps?q=" + latitude + "," + longitude;
+    }
+
+    /* PHOTO VIEWER */
+
+    const photos = Array.from(
+        document.querySelectorAll(".gallery-photo img")
+    );
+
+    const viewer = document.getElementById("photoViewer");
+    const viewerImage = document.getElementById("viewerImage");
+
+    let currentPhoto = 0;
+
+    function showPhoto(index) {
+        if (photos.length === 0) return;
+
+        currentPhoto = (index + photos.length) % photos.length;
+        viewerImage.src = photos[currentPhoto].src;
+        viewer.classList.add("active");
+    }
+
+    function closeViewer() {
+        viewer.classList.remove("active");
+        viewerImage.src = "";
+    }
+
+    photos.forEach(function (photo, index) {
+        photo.addEventListener("click", function () {
+            showPhoto(index);
+        });
+    });
+
+    document.getElementById("closeViewer")
+        .addEventListener("click", closeViewer);
+
+    document.getElementById("prevPhoto")
+        .addEventListener("click", function () {
+            showPhoto(currentPhoto - 1);
+        });
+
+    document.getElementById("nextPhoto")
+        .addEventListener("click", function () {
+            showPhoto(currentPhoto + 1);
+        });
+
+    viewer.addEventListener("click", function (event) {
+        if (event.target === viewer) closeViewer();
+    });
+
+    document.addEventListener("keydown", function (event) {
+        if (!viewer.classList.contains("active")) return;
+
+        if (event.key === "Escape") closeViewer();
+        if (event.key === "ArrowRight") showPhoto(currentPhoto + 1);
+        if (event.key === "ArrowLeft") showPhoto(currentPhoto - 1);
+    });
+
+})();
+</script>
+
+<!-- Load script.js AFTER map initialization -->
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
 
 </body>
 </html>
