@@ -317,7 +317,7 @@
             color: #ffe6ad;
         }
 
-        /* GPX TRAIL UPLOAD */
+        /* GPX SYSTEM */
 
         .gpx-upload-box {
             margin-top: 20px;
@@ -348,6 +348,29 @@
             overflow-wrap: anywhere;
         }
 
+        #gpxDownload {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 12px 20px;
+            background: #247344;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        #gpxDownload:hover:not(:disabled) {
+            background: #174d32;
+            transform: translateY(-2px);
+        }
+
+        #gpxDownload:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
         body.dark-mode .gpx-upload-box {
             background: #24332a;
             color: white;
@@ -361,6 +384,118 @@
             background: #18231d;
             color: white;
             border-color: #526b59;
+        }
+
+        /* EMERGENCY SOS */
+
+        .sos-floating-button {
+            position: fixed;
+            right: 22px;
+            bottom: 22px;
+            z-index: 9990;
+            background: #dc2626;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 15px 22px;
+            font-size: 16px;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            cursor: pointer;
+        }
+
+        .sos-floating-button:hover {
+            background: #b91c1c;
+        }
+
+        .sos-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            background: rgba(0,0,0,0.75);
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+        }
+
+        .sos-modal.active {
+            display: flex;
+        }
+
+        .sos-modal-content {
+            position: relative;
+            background: white;
+            color: #26372c;
+            width: 100%;
+            max-width: 430px;
+            padding: 28px;
+            border-radius: 15px;
+            text-align: center;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .sos-modal-content h2 {
+            color: #dc2626;
+            margin-bottom: 12px;
+        }
+
+        .sos-close {
+            position: absolute;
+            top: 10px;
+            right: 12px;
+            background: transparent;
+            font-size: 25px;
+            color: inherit;
+        }
+
+        .sos-action {
+            display: block;
+            width: 100%;
+            margin-top: 13px;
+            padding: 13px;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 15px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .sos-call {
+            background: #dc2626;
+        }
+
+        .sos-location {
+            background: #247344;
+        }
+
+        .sos-whatsapp {
+            background: #168b48;
+        }
+
+        .sos-action:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .sos-status {
+            margin-top: 14px;
+            font-size: 13px;
+            overflow-wrap: anywhere;
+        }
+
+        .sos-note {
+            margin-top: 15px;
+            font-size: 12px;
+            opacity: 0.75;
+        }
+
+        body.dark-mode .sos-modal-content {
+            background: #18231d;
+            color: white;
         }
 
         @media(max-width: 650px) {
@@ -382,6 +517,12 @@
 
             .photo-viewer img {
                 max-width: 90%;
+            }
+
+            .sos-floating-button {
+                right: 14px;
+                bottom: 14px;
+                padding: 13px 18px;
             }
         }
     </style>
@@ -427,6 +568,8 @@
 
 <main class="container">
 
+    <!-- BASIC INFORMATION -->
+
     <section class="section">
         <h2 data-en="Basic Information"
             data-mr="मूलभूत माहिती"
@@ -457,6 +600,8 @@
         </div>
     </section>
 
+    <!-- HISTORY -->
+
     <section class="section">
         <h2 data-en="Detailed History" data-mr="सविस्तर इतिहास" data-hi="विस्तृत इतिहास">Detailed History</h2>
 
@@ -466,6 +611,8 @@
         </div>
         {% endfor %}
     </section>
+
+    <!-- PLACES TO VISIT -->
 
     <section class="section">
         <h2 data-en="Places to Visit" data-mr="भेट देण्याची ठिकाणे" data-hi="घूमने की जगहें">Places to Visit</h2>
@@ -479,6 +626,8 @@
             {% endfor %}
         </div>
     </section>
+
+    <!-- PHOTO GALLERY -->
 
     <section class="section">
         <h2 data-en="Fort Photo Gallery" data-mr="किल्ल्याचे फोटो" data-hi="किले की फोटो गैलरी">Fort Photo Gallery</h2>
@@ -532,9 +681,63 @@
         </div>
     </section>
 
-    <!-- INTERACTIVE MAP -->
+    <!-- LIVE WEATHER SECTION -->
+
+    <section class="section" id="weatherSection">
+
+        <h2 data-en="Live Fort Weather"
+            data-mr="किल्ल्यावरील थेट हवामान"
+            data-hi="किले का लाइव मौसम">
+            Live Fort Weather
+        </h2>
+
+        <p data-en="Current weather conditions at this fort."
+           data-mr="या किल्ल्यावरील सध्याची हवामान परिस्थिती."
+           data-hi="इस किले का वर्तमान मौसम.">
+            Current weather conditions at this fort.
+        </p>
+
+        <div class="info-grid" style="margin-top:20px;">
+
+            <div class="info-card">
+                <strong data-en="Temperature" data-mr="तापमान" data-hi="तापमान">Temperature</strong>
+                <span id="weatherTemperature">Loading...</span>
+            </div>
+
+            <div class="info-card">
+                <strong data-en="Condition" data-mr="हवामान" data-hi="मौसम">Condition</strong>
+                <span id="weatherCondition">Loading...</span>
+            </div>
+
+            <div class="info-card">
+                <strong data-en="Rain Probability" data-mr="पावसाची शक्यता" data-hi="बारिश की संभावना">Rain Probability</strong>
+                <span id="weatherRain">Loading...</span>
+            </div>
+
+            <div class="info-card">
+                <strong data-en="Wind Speed" data-mr="वाऱ्याचा वेग" data-hi="हवा की गति">Wind Speed</strong>
+                <span id="weatherWind">Loading...</span>
+            </div>
+
+        </div>
+
+        <div class="trek-detail-note" id="weatherAdvice" role="status" aria-live="polite">
+            Fetching latest weather information...
+        </div>
+
+        <p id="weatherUpdated" style="margin-top:12px;font-size:13px;"></p>
+
+        <button type="button" id="refreshWeather"
+            style="margin-top:15px;background:#247344;color:white;">
+            ↻ Refresh Weather
+        </button>
+
+    </section>
+
+    <!-- MAP AND GPX -->
 
     <section class="section">
+
         <h2 data-en="Fort Location Map"
             data-mr="किल्ल्याचे स्थान नकाशावर"
             data-hi="किले का स्थान मानचित्र पर">Fort Location Map</h2>
@@ -553,6 +756,7 @@
            data-hi="Google Maps में खोलें">Open in Google Maps</a>
 
         <div class="gpx-upload-box">
+
             <h3 data-en="Upload Trekking Trail (GPX)"
                 data-mr="ट्रेकिंग मार्ग अपलोड करा (GPX)"
                 data-hi="ट्रेकिंग ट्रेल अपलोड करें (GPX)">Upload Trekking Trail (GPX)</h3>
@@ -565,12 +769,24 @@
 
             <input type="file" id="gpxUpload" accept=".gpx,application/gpx+xml">
 
+            <button type="button" id="gpxDownload" disabled
+                data-en="⬇ Download GPX Route"
+                data-mr="⬇ GPX मार्ग डाउनलोड करा"
+                data-hi="⬇ GPX रूट डाउनलोड करें">
+                ⬇ Download GPX Route
+            </button>
+
             <p id="gpxStatus" role="status" aria-live="polite"
                data-en="No GPX trail loaded yet."
                data-mr="अद्याप GPX मार्ग लोड केलेला नाही."
-               data-hi="अभी तक कोई GPX ट्रेल लोड नहीं हुई है.">No GPX trail loaded yet.</p>
+               data-hi="अभी तक कोई GPX ट्रेल लोड नहीं हुई है.">
+                No GPX trail loaded yet.
+            </p>
+
         </div>
     </section>
+
+    <!-- TREKKING INFORMATION -->
 
     <section class="section">
         <h2 data-en="Trekking Information" data-mr="ट्रेकिंग माहिती" data-hi="ट्रेकिंग की जानकारी">Trekking Information</h2>
@@ -605,7 +821,10 @@
            data-hi="{{ fort.trek.notes.hi }}">{{ fort.trek.notes.en }}</p>
     </section>
 
+    <!-- ADVANCED TREKKING DETAILS -->
+
     <section class="section">
+
         <h2 data-en="Advanced Trekking Details"
             data-mr="प्रगत ट्रेकिंग माहिती"
             data-hi="विस्तृत ट्रेकिंग जानकारी">Advanced Trekking Details</h2>
@@ -640,6 +859,7 @@
         </div>
 
         <div style="margin-top:24px;">
+
             <h3 data-en="Route Checkpoints" data-mr="मार्गावरील टप्पे" data-hi="रास्ते के पड़ाव">Route Checkpoints</h3>
 
             <div class="checkpoint-list">
@@ -650,9 +870,11 @@
                 </div>
                 {% endfor %}
             </div>
+
         </div>
 
         <div style="margin-top:24px;">
+
             <h3 data-en="Step-by-step Route Instructions"
                 data-mr="टप्प्याटप्प्याने मार्गदर्शन"
                 data-hi="चरण-दर-चरण रास्ते के निर्देश">Step-by-step Route Instructions</h3>
@@ -662,6 +884,7 @@
                 <li data-en="{{ instruction.en }}" data-mr="{{ instruction.mr }}" data-hi="{{ instruction.hi }}">{{ instruction.en }}</li>
                 {% endfor %}
             </ol>
+
         </div>
 
         <p class="trek-detail-note"
@@ -670,7 +893,10 @@
            data-hi="महत्वपूर्ण: दूरी, समय और ऊंचाई अनुमानित हैं। चुने गए रास्ते, मौसम और चलने की गति के अनुसार इनमें बदलाव हो सकता है। ट्रेक शुरू करने से पहले स्थानीय स्तर पर रास्ते की पुष्टि करें.">
             Important: Distance, duration and elevation details are estimates and may vary with the selected route, weather and trekking pace. Confirm the trail locally before starting.
         </p>
+
     </section>
+
+    <!-- BEST TIME -->
 
     <section class="section">
         <h2 data-en="Best Time to Visit"
@@ -682,6 +908,8 @@
            data-hi="{{ fort.best_time.hi }}">{{ fort.best_time.en }}</p>
     </section>
 
+    <!-- SAFETY TIPS -->
+
     <section class="section">
         <h2 data-en="Trekking Safety Tips"
             data-mr="ट्रेकिंग सुरक्षितता सूचना"
@@ -689,14 +917,98 @@
 
         <ul class="safety-list">
             <li data-en="Carry enough drinking water." data-mr="पुरेसे पिण्याचे पाणी सोबत ठेवा." data-hi="पर्याप्त पीने का पानी साथ रखें.">Carry enough drinking water.</li>
+
             <li data-en="Wear comfortable trekking shoes." data-mr="आरामदायक ट्रेकिंग शूज घाला." data-hi="आरामदायक ट्रेकिंग जूते पहनें.">Wear comfortable trekking shoes.</li>
+
             <li data-en="Check weather conditions before starting." data-mr="ट्रेक सुरू करण्यापूर्वी हवामान तपासा." data-hi="ट्रेक शुरू करने से पहले मौसम जांचें.">Check weather conditions before starting.</li>
+
             <li data-en="Avoid trekking alone in remote areas." data-mr="दुर्गम भागात एकट्याने ट्रेकिंग टाळा." data-hi="दूरदराज के क्षेत्रों में अकेले ट्रेकिंग न करें.">Avoid trekking alone in remote areas.</li>
+
             <li data-en="Keep the fort clean. Do not throw plastic." data-mr="किल्ला स्वच्छ ठेवा. प्लास्टिक फेकू नका." data-hi="किले को साफ रखें. प्लास्टिक न फेंकें.">Keep the fort clean. Do not throw plastic.</li>
         </ul>
     </section>
 
 </main>
+
+<!-- EMERGENCY SOS BUTTON -->
+
+<button type="button" class="sos-floating-button" id="openSOS"
+        data-en="🆘 SOS Emergency"
+        data-mr="🆘 आपत्कालीन मदत"
+        data-hi="🆘 आपातकालीन सहायता">
+    🆘 SOS Emergency
+</button>
+
+<!-- EMERGENCY SOS MODAL -->
+
+<div class="sos-modal" id="sosModal">
+    <div class="sos-modal-content">
+
+        <button type="button" class="sos-close" id="closeSOS">×</button>
+
+        <h2 data-en="Emergency SOS"
+            data-mr="आपत्कालीन मदत"
+            data-hi="आपातकालीन सहायता">
+            Emergency SOS
+        </h2>
+
+        <p data-en="Use these options if you need emergency assistance."
+           data-mr="आपत्कालीन मदतीसाठी हे पर्याय वापरा."
+           data-hi="आपातकालीन सहायता के लिए इन विकल्पों का उपयोग करें।">
+            Use these options if you need emergency assistance.
+        </p>
+
+        <a href="tel:112" class="sos-action sos-call"
+           data-en="📞 Call Emergency 112"
+           data-mr="📞 आपत्कालीन क्रमांक 112"
+           data-hi="📞 आपातकालीन नंबर 112">
+            📞 Call Emergency 112
+        </a>
+
+        <button type="button" class="sos-action sos-location"
+                id="getSOSLocation"
+                data-en="📍 Get My Current Location"
+                data-mr="📍 माझे सध्याचे स्थान मिळवा"
+                data-hi="📍 मेरी वर्तमान लोकेशन प्राप्त करें">
+            📍 Get My Current Location
+        </button>
+
+        <a href="#" target="_blank" rel="noopener"
+           class="sos-action sos-location"
+           id="openSOSMap"
+           style="display:none;"
+           data-en="🗺️ Open My Location in Maps"
+           data-mr="🗺️ नकाशावर माझे स्थान उघडा"
+           data-hi="🗺️ मेरी लोकेशन मैप पर खोलें">
+            🗺️ Open My Location in Maps
+        </a>
+
+        <button type="button" class="sos-action sos-whatsapp"
+                id="shareSOS" disabled
+                data-en="💬 Share Location on WhatsApp"
+                data-mr="💬 WhatsApp वर स्थान शेअर करा"
+                data-hi="💬 WhatsApp पर लोकेशन शेयर करें">
+            💬 Share Location on WhatsApp
+        </button>
+
+        <p class="sos-status" id="sosStatus" role="status" aria-live="polite"
+           data-en="Allow location access to share your position."
+           data-mr="स्थान शेअर करण्यासाठी लोकेशनची परवानगी द्या."
+           data-hi="लोकेशन शेयर करने के लिए अनुमति दें।">
+            Allow location access to share your position.
+        </p>
+
+        <p class="sos-note"
+           data-en="For immediate assistance call 112. GPS requires location permission and HTTPS or localhost."
+           data-mr="तातडीच्या मदतीसाठी 112 वर कॉल करा. GPS साठी लोकेशन परवानगी आणि HTTPS किंवा localhost आवश्यक आहे."
+           data-hi="तत्काल सहायता के लिए 112 पर कॉल करें। GPS के लिए लोकेशन अनुमति और HTTPS या localhost जरूरी है।">
+            For immediate assistance call 112.
+        </p>
+
+    </div>
+</div>
+
+<!-- PHOTO VIEWER -->
 
 <div class="photo-viewer" id="photoViewer">
     <button class="viewer-button close-viewer" id="closeViewer">×</button>
@@ -711,7 +1023,7 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-<!-- MAP INITIALIZATION: RUNS BEFORE script.js -->
+<!-- MAP INITIALIZATION -->
 
 <script>
 (function () {
@@ -741,7 +1053,6 @@
             [latitude, longitude], 14
         );
 
-        // Make map available to script.js
         window.fortMapInstance = map;
 
         L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -815,8 +1126,136 @@
 })();
 </script>
 
-<!-- Load script.js AFTER map initialization -->
+<!-- LOAD MAIN JAVASCRIPT AFTER MAP INITIALIZATION -->
+
 <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+<!-- FORT PAGE SOS JAVASCRIPT -->
+
+<script>
+(function () {
+
+    const openButton = document.getElementById("openSOS");
+    const closeButton = document.getElementById("closeSOS");
+    const modal = document.getElementById("sosModal");
+
+    const locationButton = document.getElementById("getSOSLocation");
+    const mapLink = document.getElementById("openSOSMap");
+    const whatsappButton = document.getElementById("shareSOS");
+    const status = document.getElementById("sosStatus");
+
+    if (!openButton || !closeButton || !modal) return;
+
+    let currentLocation = null;
+
+    // Open SOS modal
+
+    openButton.addEventListener("click", function () {
+        modal.classList.add("active");
+    });
+
+    // Close SOS modal
+
+    closeButton.addEventListener("click", function () {
+        modal.classList.remove("active");
+    });
+
+    modal.addEventListener("click", function (event) {
+        if (event.target === modal) {
+            modal.classList.remove("active");
+        }
+    });
+
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+            modal.classList.remove("active");
+        }
+    });
+
+    // Get GPS location
+
+    locationButton.addEventListener("click", function () {
+
+        if (!navigator.geolocation) {
+            status.textContent =
+                "GPS is not supported by this browser.";
+            return;
+        }
+
+        status.textContent =
+            "Getting your current location...";
+
+        locationButton.disabled = true;
+
+        navigator.geolocation.getCurrentPosition(
+
+            function (position) {
+
+                const lat = position.coords.latitude;
+                const lon = position.coords.longitude;
+
+                currentLocation = {
+                    lat: lat,
+                    lon: lon
+                };
+
+                const mapsURL =
+                    `https://www.google.com/maps?q=${lat},${lon}`;
+
+                mapLink.href = mapsURL;
+                mapLink.style.display = "block";
+
+                whatsappButton.disabled = false;
+
+                status.textContent =
+                    `Location found: ${lat.toFixed(6)}, ${lon.toFixed(6)}`;
+
+                locationButton.disabled = false;
+            },
+
+            function (error) {
+
+                const errors = {
+                    1: "Location permission denied. Please allow GPS access.",
+                    2: "Your current location is unavailable.",
+                    3: "Location request timed out. Please try again."
+                };
+
+                status.textContent =
+                    errors[error.code] || "Unable to get your location.";
+
+                locationButton.disabled = false;
+            },
+
+            {
+                enableHighAccuracy: true,
+                timeout: 15000,
+                maximumAge: 0
+            }
+        );
+    });
+
+    // Share GPS location on WhatsApp
+
+    whatsappButton.addEventListener("click", function () {
+
+        if (!currentLocation) return;
+
+        const mapsURL =
+            `https://www.google.com/maps?q=${currentLocation.lat},${currentLocation.lon}`;
+
+        const message =
+            `Emergency! I need assistance. My current location: ${mapsURL}`;
+
+        window.open(
+            `https://wa.me/?text=${encodeURIComponent(message)}`,
+            "_blank",
+            "noopener"
+        );
+    });
+
+})();
+</script>
 
 </body>
 </html>

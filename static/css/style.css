@@ -13,9 +13,11 @@ body {
     font-family: Arial, sans-serif;
     background: #f5f1e8;
     color: #263b2b;
+    transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-/* Navigation */
+/* NAVIGATION */
+
 header {
     background: #203b2d;
     color: white;
@@ -47,7 +49,24 @@ nav a:hover {
     color: #e5b85c;
 }
 
-/* Hero Section */
+/* HEADER CONTROLS */
+
+.header-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+header select,
+header button {
+    padding: 9px 13px;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+/* HERO SECTION */
+
 main {
     min-height: 550px;
     padding: 120px 20px;
@@ -96,44 +115,8 @@ main button:hover {
     background: #8e5e27;
 }
 
-/* About Section */
-#about {
-    padding: 75px 20px;
-    text-align: center;
-}
+/* EXPLORE FORTS */
 
-#about h2 {
-    font-size: 30px;
-    margin-bottom: 20px;
-}
-
-#about p {
-    color: #626b60;
-    font-size: 17px;
-    line-height: 1.7;
-}
-
-/* Mobile Responsive */
-@media (max-width: 600px) {
-    header {
-        justify-content: center;
-        text-align: center;
-    }
-
-    nav {
-        gap: 15px;
-    }
-
-    main h2 {
-        font-size: 27px;
-    }
-
-    main {
-        padding: 80px 20px;
-    }
-}
-
-/* Explore Forts Section */
 #forts {
     padding: 80px 7%;
     text-align: center;
@@ -194,13 +177,6 @@ main button:hover {
     background: #8e5e27;
 }
 
-@media (max-width: 700px) {
-    .fort-container {
-        grid-template-columns: 1fr;
-    }
-}
-
-
 .fort-card img {
     width: 100%;
     height: 160px;
@@ -210,10 +186,40 @@ main button:hover {
     margin-bottom: 18px;
 }
 
+/* ABOUT SECTION */
 
-/* =================================
-   FORT DETAILS PAGE
-================================= */
+#about {
+    padding: 75px 20px;
+    text-align: center;
+}
+
+#about h2 {
+    font-size: 30px;
+    margin-bottom: 20px;
+}
+
+#about p {
+    color: #626b60;
+    font-size: 17px;
+    line-height: 1.7;
+}
+
+#about button {
+    margin-top: 25px;
+    padding: 13px 25px;
+    background: #b47b35;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+#about button:hover {
+    background: #8e5e27;
+}
+
+/* FORT DETAILS */
 
 #forts .fort-card {
     max-width: 900px;
@@ -243,58 +249,173 @@ main button:hover {
     color: #203b2d;
 }
 
-#home h3 {
-    margin-bottom: 15px;
-    color: #b47b35;
-}
+/* =================================
+   EMERGENCY SOS SYSTEM
+================================= */
 
-#about button {
-    margin-top: 25px;
-    padding: 13px 25px;
-    background: #b47b35;
+/* Floating SOS Button */
+
+.sos-floating-button {
+    position: fixed;
+    right: 22px;
+    bottom: 22px;
+    z-index: 9998;
+    background: #dc2626;
     color: white;
-    border: none;
-    border-radius: 8px;
+    border: 2px solid white;
+    border-radius: 50px;
+    padding: 15px 22px;
+    font-size: 17px;
+    font-weight: bold;
     cursor: pointer;
-    font-size: 16px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.3);
+    transition: 0.3s ease;
 }
 
-#about button:hover {
-    background: #8e5e27;
+.sos-floating-button:hover {
+    background: #991b1b;
+    transform: scale(1.05);
 }
 
-/* Mobile Responsive */
-@media (max-width: 600px) {
+/* SOS Popup Background */
 
-    #forts .fort-card {
-        padding: 22px 16px;
+.sos-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 10001;
+    background: rgba(0, 0, 0, 0.75);
+    justify-content: center;
+    align-items: center;
+    padding: 15px;
+}
+
+/* SOS Popup Box */
+
+.sos-modal-content {
+    background: white;
+    color: #222;
+    width: 100%;
+    max-width: 420px;
+    padding: 25px;
+    border-radius: 16px;
+    text-align: center;
+    position: relative;
+    max-height: 90vh;
+    overflow-y: auto;
+    animation: sosPopup 0.25s ease;
+}
+
+@keyframes sosPopup {
+    from {
+        opacity: 0;
+        transform: scale(0.9);
     }
 
-    #forts .fort-card h3 {
-        font-size: 21px;
+    to {
+        opacity: 1;
+        transform: scale(1);
     }
+}
 
-    #forts .fort-card p {
-        font-size: 15px;
-    }
+.sos-modal-content h2 {
+    color: #dc2626;
+    margin-bottom: 12px;
+}
 
+.sos-modal-content p {
+    line-height: 1.6;
+}
+
+/* SOS Close Button */
+
+.sos-close {
+    position: absolute;
+    right: 15px;
+    top: 10px;
+    background: transparent;
+    border: none;
+    font-size: 27px;
+    color: #333;
+    cursor: pointer;
+}
+
+/* SOS Action Buttons */
+
+.sos-action {
+    display: block;
+    width: 100%;
+    padding: 13px;
+    margin-top: 12px;
+    border: none;
+    border-radius: 9px;
+    color: white;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    text-decoration: none;
+    box-sizing: border-box;
+    transition: 0.2s ease;
+}
+
+.sos-action:hover:not(:disabled) {
+    opacity: 0.9;
+    transform: translateY(-2px);
+}
+
+.sos-call {
+    background: #dc2626;
+}
+
+.sos-location {
+    background: #2563eb;
+}
+
+.sos-whatsapp {
+    background: #16a34a;
+}
+
+.sos-action:disabled {
+    cursor: not-allowed;
+}
+
+/* SOS Status */
+
+.sos-status {
+    margin-top: 12px;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.sos-note {
+    margin-top: 14px;
+    font-size: 12px;
+    color: #555;
 }
 
 /* =================================
-   GADVAAT - DARK MODE
+   DARK MODE
 ================================= */
-
-body {
-    transition: background-color 0.3s ease, color 0.3s ease;
-}
 
 body.dark-mode {
     background: #121a16;
     color: #f1f5f2;
 }
 
-body.dark-mode header {
+body.dark-mode header,
+body.dark-mode footer {
     background: #101c16;
+}
+
+body.dark-mode main {
+    background: linear-gradient(135deg, #18231d, #121a16);
+    color: #f1f5f2;
+}
+
+body.dark-mode main p,
+body.dark-mode #about p,
+body.dark-mode #forts > p {
+    color: #c2cec5;
 }
 
 body.dark-mode section {
@@ -324,4 +445,81 @@ body.dark-mode select {
 body.dark-mode footer {
     background: #101c16;
     color: white;
+}
+
+/* SOS Popup remains readable in dark mode */
+
+body.dark-mode .sos-modal-content {
+    background: #18231d;
+    color: #f1f5f2;
+}
+
+body.dark-mode .sos-modal-content h2 {
+    color: #ff7777;
+}
+
+body.dark-mode .sos-close {
+    color: white;
+}
+
+body.dark-mode .sos-note {
+    color: #c2cec5;
+}
+
+/* =================================
+   MOBILE RESPONSIVE
+================================= */
+
+@media (max-width: 700px) {
+
+    .fort-container {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    header {
+        justify-content: center;
+        text-align: center;
+    }
+
+    nav {
+        gap: 15px;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    main h2 {
+        font-size: 27px;
+    }
+
+    main {
+        padding: 80px 20px;
+    }
+
+    #forts .fort-card {
+        padding: 22px 16px;
+    }
+
+    #forts .fort-card h3 {
+        font-size: 21px;
+    }
+
+    #forts .fort-card p {
+        font-size: 15px;
+    }
+
+    .sos-floating-button {
+        right: 14px;
+        bottom: 14px;
+        padding: 12px 17px;
+        font-size: 15px;
+    }
+
+    .sos-modal-content {
+        padding: 22px 17px;
+    }
+
 }
