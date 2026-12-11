@@ -1,134 +1,256 @@
 
 // =====================================
-// GADVAAT - LANGUAGE SYSTEM
+// GADVAAТ - LANGUAGE SYSTEM
 // English, Marathi, Hindi
 // =====================================
 
 const languageSwitcher = document.getElementById("languageSwitcher");
 
 function changeLanguage(language) {
-
-    // Set website language
     document.documentElement.lang = language;
 
-    // Translate all text
     document.querySelectorAll("[data-en]").forEach(element => {
-
         const translation = element.getAttribute(`data-${language}`);
 
         if (translation !== null) {
             element.textContent = translation;
         }
-
     });
 
-    // Translate placeholders
     document.querySelectorAll("[data-en-placeholder]").forEach(element => {
-
         const placeholder = element.getAttribute(`data-${language}-placeholder`);
 
         if (placeholder !== null) {
             element.placeholder = placeholder;
         }
-
     });
 
-    // Save selected language
     localStorage.setItem("gadvaat-language", language);
-
 }
 
-
-// Load saved language
-const savedLanguage =
-    localStorage.getItem("gadvaat-language") || "en";
+const savedLanguage = localStorage.getItem("gadvaat-language") || "en";
 
 if (languageSwitcher) {
-
     languageSwitcher.value = savedLanguage;
 
     languageSwitcher.addEventListener("change", function () {
         changeLanguage(this.value);
     });
-
 }
 
 changeLanguage(savedLanguage);
 
 
 // =====================================
-// GADVAAT - DARK / LIGHT MODE
+// GADVAAТ - DARK / LIGHT MODE
 // =====================================
 
 const themeSwitcher = document.getElementById("themeSwitcher");
 
 function changeTheme(theme) {
-
     document.body.classList.toggle("dark-mode", theme === "dark");
 
     if (themeSwitcher) {
-
         themeSwitcher.textContent =
             theme === "dark" ? "☀️ Light" : "🌙 Dark";
-
     }
 
     localStorage.setItem("gadvaat-theme", theme);
-
 }
 
-
-// Load saved theme
-const savedTheme =
-    localStorage.getItem("gadvaat-theme") || "light";
+const savedTheme = localStorage.getItem("gadvaat-theme") || "light";
 
 changeTheme(savedTheme);
 
-
-// Theme button
 if (themeSwitcher) {
-
     themeSwitcher.addEventListener("click", function () {
-
-        const currentTheme =
-            document.body.classList.contains("dark-mode")
-                ? "dark"
-                : "light";
+        const currentTheme = document.body.classList.contains("dark-mode")
+            ? "dark"
+            : "light";
 
         changeTheme(currentTheme === "dark" ? "light" : "dark");
-
     });
-
 }
 
 
 // =====================================
-// GPX TREKKING TRAIL UPLOAD
+// GPX ROUTE + INFORMATION + ELEVATION
 // =====================================
 
-document.addEventListener("DOMContentLoaded", function () {
-
-    const mapElement = document.getElementById("fortMap");
-
-    // Run only on fort details page
-    if (!mapElement || typeof L === "undefined") return;
+(function () {
 
     const gpxUpload = document.getElementById("gpxUpload");
     const gpxStatus = document.getElementById("gpxStatus");
 
     if (!gpxUpload || !gpxStatus) return;
 
-    // Get the existing Leaflet map
-    // The map must be initialized in fort.html first.
     const map = window.fortMapInstance;
+    let gpxLayer = null;
 
-    if (!map) {
-        console.warn("Fort map instance not found.");
-        return;
+    if (map && typeof L !== "undefined") {
+        gpxLayer = L.layerGroup().addTo(map);
     }
 
-    const gpxLayer = L.layerGroup().addTo(map);
+    // Distance between two GPS coordinates in kilometres
+    function distanceBetween(a, b) {
+        const R = 6371;
+        const toRad = value => value * Math.PI / 180;
 
+        const dLat = toRad(b.lat - a.lat);
+        const dLon = toRad(b.lon - a.lon);
+
+        const x =
+            Math.sin(dLat / 2) ** 2 +
+            Math.cos(toRad(a.lat)) *
+            Math.cos(toRad(b.lat)) *
+            Math.sin(dLon / 2) ** 2;
+
+        return 2 * R * Math.atan2(
+            Math.sqrt(x),
+            Math.sqrt(1 - x)
+        );
+    }
+
+    // Create elevation graph using SVG
+    function createElevationGraph(points) {
+        const width = 800;
+        const height = 280;
+        const padding = 55;
+
+        const elevations = points.map(point => point.ele);
+        const distances = points.map(point => point.distance);
+
+        const minElevation = Math.min(...elevations);
+        const maxElevation = Math.max(...elevations);
+        const maxDistance = Math.max(distances[distances.length - 1], 0.01);
+
+        const elevationRange = Math.max(maxElevation - minElevation, 1);
+
+        const chartWidth = width - padding * 2;
+        const chartHeight = height - padding * 2;
+
+        const coordinates = points.map(point => {
+            const x = padding + (point.distance / maxDistance) * chartWidth;
+
+            const y = height - padding -
+                ((point.ele - minElevation) / elevationRange) * chartHeight;
+
+            return `${x},${y}`;
+        });
+
+        const polylinePoints = coordinates.join(" ");
+
+        const areaPoints =
+            `${padding},${height - padding} ` +
+            polylinePoints +
+            ` ${width - padding},${height - padding}`;
+
+        return `
+            <div style="margin-top:25px;">
+                <h3 style="margin-bottom:10px;color:#247344;">
+                    Elevation Profile
+                </h3>
+
+                <p style="margin-bottom:12px;">
+                    Height changes along your uploaded trekking route.
+                </p>
+
+                <div style="width:100%;overflow-x:auto;">
+                    <svg
+                        viewBox="0 0 ${width} ${height}"
+                        role="img"
+                        aria-label="Trekking route elevation profile"
+                        style="width:100%;min-width:320px;height:auto;"
+                    >
+
+                        <line
+                            x1="${padding}"
+                            y1="${padding}"
+                            x2="${padding}"
+                            y2="${height - padding}"
+                            stroke="currentColor"
+                            opacity="0.5"
+                        />
+
+                        <line
+                            x1="${padding}"
+                            y1="${height - padding}"
+                            x2="${width - padding}"
+                            y2="${height - padding}"
+                            stroke="currentColor"
+                            opacity="0.5"
+                        />
+
+                        <polygon
+                            points="${areaPoints}"
+                            fill="#3d9459"
+                            opacity="0.18"
+                        />
+
+                        <polyline
+                            points="${polylinePoints}"
+                            fill="none"
+                            stroke="#e67e22"
+                            stroke-width="4"
+                            stroke-linejoin="round"
+                            stroke-linecap="round"
+                        />
+
+                        <text
+                            x="${padding}"
+                            y="25"
+                            fill="currentColor"
+                            font-size="15"
+                        >
+                            ${maxElevation.toFixed(1)} m
+                        </text>
+
+                        <text
+                            x="${padding}"
+                            y="${height - 12}"
+                            fill="currentColor"
+                            font-size="15"
+                        >
+                            0 km
+                        </text>
+
+                        <text
+                            x="${width - padding}"
+                            y="${height - 12}"
+                            fill="currentColor"
+                            font-size="15"
+                            text-anchor="end"
+                        >
+                            ${maxDistance.toFixed(2)} km
+                        </text>
+
+                        <text
+                            x="${width - padding}"
+                            y="25"
+                            fill="currentColor"
+                            font-size="15"
+                            text-anchor="end"
+                        >
+                            ${minElevation.toFixed(1)} m min
+                        </text>
+
+                    </svg>
+                </div>
+
+                <p>
+                    <strong>Minimum Elevation:</strong>
+                    ${minElevation.toFixed(1)} metres
+                </p>
+
+                <p>
+                    <strong>Maximum Elevation:</strong>
+                    ${maxElevation.toFixed(1)} metres
+                </p>
+            </div>
+        `;
+    }
+
+    // GPX file upload
     gpxUpload.addEventListener("change", function (event) {
 
         const file = event.target.files[0];
@@ -158,63 +280,180 @@ document.addEventListener("DOMContentLoaded", function () {
                     throw new Error("Invalid GPX file.");
                 }
 
-                let points = Array.from(
-                    xml.querySelectorAll("trkpt")
-                );
+                // Read track points first, otherwise route points
+                let rawPoints = Array.from(xml.getElementsByTagName("*"))
+                    .filter(element => element.localName === "trkpt");
 
-                if (points.length === 0) {
-                    points = Array.from(
-                        xml.querySelectorAll("rtept")
-                    );
+                if (rawPoints.length === 0) {
+                    rawPoints = Array.from(xml.getElementsByTagName("*"))
+                        .filter(element => element.localName === "rtept");
                 }
 
-                if (points.length < 2) {
-                    throw new Error("No valid trail points found.");
+                if (rawPoints.length < 2) {
+                    throw new Error("At least 2 GPS points are required.");
                 }
 
-                const coordinates = points.map(point => [
-                    Number(point.getAttribute("lat")),
-                    Number(point.getAttribute("lon"))
-                ]);
+                const points = rawPoints.map(point => {
 
-                const invalidCoordinates = coordinates.some(point =>
-                    !Number.isFinite(point[0]) ||
-                    !Number.isFinite(point[1]) ||
-                    Math.abs(point[0]) > 90 ||
-                    Math.abs(point[1]) > 180
+                    const elevationElement =
+                        Array.from(point.getElementsByTagName("*"))
+                            .find(element => element.localName === "ele");
+
+                    const elevation = elevationElement
+                        ? parseFloat(elevationElement.textContent)
+                        : null;
+
+                    return {
+                        lat: parseFloat(point.getAttribute("lat")),
+                        lon: parseFloat(point.getAttribute("lon")),
+                        ele: Number.isFinite(elevation) ? elevation : null,
+                        distance: 0
+                    };
+                });
+
+                // Validate GPS coordinates
+                const invalidCoordinates = points.some(point =>
+                    !Number.isFinite(point.lat) ||
+                    !Number.isFinite(point.lon) ||
+                    Math.abs(point.lat) > 90 ||
+                    Math.abs(point.lon) > 180
                 );
 
                 if (invalidCoordinates) {
-                    throw new Error("Invalid GPS coordinates.");
+                    throw new Error("Invalid GPS coordinates found.");
                 }
 
-                // Remove previous GPX trail
-                gpxLayer.clearLayers();
+                // Calculate distance and elevation gain
+                let totalDistance = 0;
+                let elevationGain = 0;
 
-                // Draw recorded trekking trail
-                const trail = L.polyline(coordinates, {
-                    color: "#e67e22",
-                    weight: 5,
-                    opacity: 0.9
-                }).addTo(gpxLayer);
+                for (let i = 1; i < points.length; i++) {
 
-                // Starting point
-                L.marker(coordinates[0])
-                    .addTo(gpxLayer)
-                    .bindPopup("Trekking Starting Point");
+                    const segmentDistance = distanceBetween(
+                        points[i - 1],
+                        points[i]
+                    );
 
-                // Ending point
-                L.marker(coordinates[coordinates.length - 1])
-                    .addTo(gpxLayer)
-                    .bindPopup("Trekking Ending Point");
+                    totalDistance += segmentDistance;
+                    points[i].distance = totalDistance;
 
-                // Zoom to trail
-                map.fitBounds(trail.getBounds(), {
-                    padding: [30, 30]
-                });
+                    if (
+                        points[i - 1].ele !== null &&
+                        points[i].ele !== null
+                    ) {
+                        const difference =
+                            points[i].ele - points[i - 1].ele;
+
+                        if (difference > 0) {
+                            elevationGain += difference;
+                        }
+                    }
+                }
+
+                const start = points[0];
+                const end = points[points.length - 1];
+
+                // Draw route on map
+                if (map && gpxLayer) {
+
+                    gpxLayer.clearLayers();
+
+                    const coordinates = points.map(point => [
+                        point.lat,
+                        point.lon
+                    ]);
+
+                    const trail = L.polyline(coordinates, {
+                        color: "#e67e22",
+                        weight: 5,
+                        opacity: 0.9
+                    }).addTo(gpxLayer);
+
+                    L.marker(coordinates[0])
+                        .addTo(gpxLayer)
+                        .bindPopup("Trekking Starting Point");
+
+                    L.marker(coordinates[coordinates.length - 1])
+                        .addTo(gpxLayer)
+                        .bindPopup("Trekking Ending Point");
+
+                    map.fitBounds(trail.getBounds(), {
+                        padding: [30, 30]
+                    });
+                }
+
+                // Create or reuse information container
+                let details = document.getElementById("gpxRouteDetails");
+
+                if (!details) {
+                    details = document.createElement("div");
+                    details.id = "gpxRouteDetails";
+
+                    gpxUpload.parentElement.appendChild(details);
+                }
+
+                const hasElevation = points.every(
+                    point => point.ele !== null
+                );
+
+                const elevationHTML = hasElevation
+                    ? `
+                        <p><strong>Elevation Gain:</strong>
+                            ${elevationGain.toFixed(1)} metres</p>
+
+                        ${createElevationGraph(points)}
+                    `
+                    : `
+                        <p><strong>Elevation Gain:</strong>
+                            Not available in this GPX file</p>
+
+                        <p style="margin-top:15px;color:#b7791f;">
+                            Elevation profile cannot be displayed because
+                            this GPX file does not contain elevation data.
+                        </p>
+                    `;
+
+                details.style.cssText = `
+                    background: ${document.body.classList.contains("dark-mode")
+                        ? "#24332a"
+                        : "#ffffff"};
+                    color: ${document.body.classList.contains("dark-mode")
+                        ? "#ffffff"
+                        : "#263238"};
+                    padding: 20px;
+                    margin-top: 18px;
+                    border-radius: 12px;
+                    line-height: 2;
+                    overflow-wrap: anywhere;
+                `;
+
+                details.innerHTML = `
+                    <h3 style="color:#3d9459;margin-bottom:12px;">
+                        GPX Route Information
+                    </h3>
+
+                    <p><strong>Total Distance:</strong>
+                        ${totalDistance.toFixed(2)} km</p>
+
+                    <p><strong>Starting Coordinates:</strong>
+                        ${start.lat.toFixed(6)}, ${start.lon.toFixed(6)}</p>
+
+                    <p><strong>Ending Coordinates:</strong>
+                        ${end.lat.toFixed(6)}, ${end.lon.toFixed(6)}</p>
+
+                    <p><strong>Total GPS Points:</strong>
+                        ${points.length}</p>
+
+                    ${elevationHTML}
+
+                    <p style="margin-top:15px;font-size:13px;opacity:0.8;">
+                        Elevation values are taken from the uploaded GPX file.
+                        They are not independently verified.
+                    </p>
+                `;
 
                 gpxStatus.textContent =
-                    "GPX trail loaded successfully!";
+                    "GPX trail and route information loaded successfully!";
 
                 gpxStatus.style.color = "green";
 
@@ -226,7 +465,6 @@ document.addEventListener("DOMContentLoaded", function () {
                 gpxStatus.style.color = "red";
 
             }
-
         };
 
         reader.onerror = function () {
@@ -238,149 +476,4 @@ document.addEventListener("DOMContentLoaded", function () {
 
     });
 
-});
-
-
-// ==========================================
-// GADVAAТ - GPX ROUTE INFORMATION CALCULATOR
-// ==========================================
-
-(function () {
-    const gpxInput = document.getElementById("gpxUpload");
-
-    if (!gpxInput) return;
-
-    gpxInput.addEventListener("change", function () {
-        const file = this.files[0];
-        if (!file) return;
-
-        const reader = new FileReader();
-
-        reader.onload = function (event) {
-            const parser = new DOMParser();
-            const xml = parser.parseFromString(
-                event.target.result,
-                "application/xml"
-            );
-
-            if (xml.querySelector("parsererror")) {
-                alert("Invalid GPX file. Please select a valid GPX file.");
-                return;
-            }
-
-            const points = Array.from(xml.getElementsByTagName("*"))
-                .filter(element =>
-                    element.localName === "trkpt" ||
-                    element.localName === "rtept"
-                );
-
-            if (points.length < 2) {
-                alert("GPX file must contain at least 2 GPS points.");
-                return;
-            }
-
-            const coordinates = points.map(point => ({
-                lat: parseFloat(point.getAttribute("lat")),
-                lon: parseFloat(point.getAttribute("lon")),
-                ele: point.getElementsByTagName("*").length
-                    ? Array.from(point.getElementsByTagName("*"))
-                        .find(el => el.localName === "ele")
-                    : null
-            }));
-
-            if (coordinates.some(p =>
-                !Number.isFinite(p.lat) ||
-                !Number.isFinite(p.lon)
-            )) {
-                alert("Invalid GPS coordinates found in GPX file.");
-                return;
-            }
-
-            function distanceBetween(a, b) {
-                const R = 6371;
-                const toRad = value => value * Math.PI / 180;
-
-                const dLat = toRad(b.lat - a.lat);
-                const dLon = toRad(b.lon - a.lon);
-
-                const x =
-                    Math.sin(dLat / 2) ** 2 +
-                    Math.cos(toRad(a.lat)) *
-                    Math.cos(toRad(b.lat)) *
-                    Math.sin(dLon / 2) ** 2;
-
-                return 2 * R * Math.atan2(
-                    Math.sqrt(x),
-                    Math.sqrt(1 - x)
-                );
-            }
-
-            let totalDistance = 0;
-            let elevationGain = 0;
-            let hasElevation = true;
-
-            for (let i = 1; i < coordinates.length; i++) {
-                totalDistance += distanceBetween(
-                    coordinates[i - 1],
-                    coordinates[i]
-                );
-
-                const previousEle = coordinates[i - 1].ele;
-                const currentEle = coordinates[i].ele;
-
-                if (
-                    !previousEle ||
-                    !currentEle ||
-                    !Number.isFinite(parseFloat(previousEle.textContent)) ||
-                    !Number.isFinite(parseFloat(currentEle.textContent))
-                ) {
-                    hasElevation = false;
-                } else {
-                    const difference =
-                        parseFloat(currentEle.textContent) -
-                        parseFloat(previousEle.textContent);
-
-                    if (difference > 0) {
-                        elevationGain += difference;
-                    }
-                }
-            }
-
-            const start = coordinates[0];
-            const end = coordinates[coordinates.length - 1];
-
-            let details = document.getElementById("gpxRouteDetails");
-
-            if (!details) {
-                details = document.createElement("div");
-                details.id = "gpxRouteDetails";
-                details.style.cssText =
-                    "background:#ffffff;padding:20px;margin-top:15px;" +
-                    "border-radius:12px;color:#263238;line-height:2;";
-
-                const uploadSection = gpxInput.closest("section") ||
-                    gpxInput.parentElement.parentElement;
-
-                uploadSection.appendChild(details);
-            }
-
-            details.innerHTML = `
-                <h3 style="color:#237a45;">GPX Route Information</h3>
-                <p><strong>Total Distance:</strong>
-                    ${totalDistance.toFixed(2)} km</p>
-                <p><strong>Starting Coordinates:</strong>
-                    ${start.lat.toFixed(6)}, ${start.lon.toFixed(6)}</p>
-                <p><strong>Ending Coordinates:</strong>
-                    ${end.lat.toFixed(6)}, ${end.lon.toFixed(6)}</p>
-                <p><strong>Total GPS Points:</strong>
-                    ${coordinates.length}</p>
-                <p><strong>Elevation Gain:</strong>
-                    ${hasElevation
-                        ? elevationGain.toFixed(1) + " metres"
-                        : "Not available in this GPX file"}</p>
-            `;
-        };
-
-        reader.readAsText(file);
-    });
 })();
