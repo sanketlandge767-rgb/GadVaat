@@ -9,6 +9,116 @@
     <title>गडVaat | Explore Maharashtra Forts</title>
 
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        /* Emergency SOS Floating Button */
+        .sos-floating-button {
+            position: fixed;
+            right: 22px;
+            bottom: 22px;
+            z-index: 9999;
+            background: #dc2626;
+            color: white;
+            border: 2px solid white;
+            border-radius: 50px;
+            padding: 15px 22px;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.3);
+        }
+
+        .sos-floating-button:hover {
+            background: #991b1b;
+            transform: scale(1.04);
+        }
+
+        /* SOS Modal */
+        .sos-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            background: rgba(0, 0, 0, 0.75);
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+
+        .sos-modal-content {
+            background: white;
+            color: #222;
+            width: 100%;
+            max-width: 420px;
+            padding: 25px;
+            border-radius: 16px;
+            text-align: center;
+            position: relative;
+        }
+
+        .sos-modal-content h2 {
+            color: #dc2626;
+            margin-top: 5px;
+        }
+
+        .sos-close {
+            position: absolute;
+            right: 15px;
+            top: 10px;
+            border: none;
+            background: transparent;
+            font-size: 27px;
+            cursor: pointer;
+            color: #333;
+        }
+
+        .sos-action {
+            display: block;
+            width: 100%;
+            padding: 13px;
+            margin-top: 12px;
+            border: none;
+            border-radius: 9px;
+            color: white;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+            box-sizing: border-box;
+        }
+
+        .sos-call {
+            background: #dc2626;
+        }
+
+        .sos-location {
+            background: #2563eb;
+        }
+
+        .sos-whatsapp {
+            background: #16a34a;
+        }
+
+        .sos-status {
+            font-size: 13px;
+            margin-top: 12px;
+            overflow-wrap: anywhere;
+        }
+
+        .sos-note {
+            font-size: 12px;
+            color: #555;
+            margin-top: 15px;
+        }
+
+        @media (max-width: 500px) {
+            .sos-floating-button {
+                right: 14px;
+                bottom: 14px;
+                padding: 12px 17px;
+            }
+        }
+    </style>
 </head>
 
 <body>
@@ -19,20 +129,9 @@
         <h1>गडVaat</h1>
 
         <nav>
-            <a href="#home"
-               data-en="Home"
-               data-mr="मुख्यपृष्ठ"
-               data-hi="होम">Home</a>
-
-            <a href="#forts"
-               data-en="Explore Forts"
-               data-mr="गड शोधा"
-               data-hi="किले खोजें">Explore Forts</a>
-
-            <a href="#about"
-               data-en="About"
-               data-mr="आमच्याबद्दल"
-               data-hi="हमारे बारे में">About</a>
+            <a href="#home" data-en="Home" data-mr="मुख्यपृष्ठ" data-hi="होम">Home</a>
+            <a href="#forts" data-en="Explore Forts" data-mr="गड शोधा" data-hi="किले खोजें">Explore Forts</a>
+            <a href="#about" data-en="About" data-mr="आमच्याबद्दल" data-hi="हमारे बारे में">About</a>
         </nav>
 
         <div class="header-controls">
@@ -106,123 +205,69 @@
             <!-- Sinhagad -->
             <div class="fort-card">
 
-                <img
-                    src="https://commons.wikimedia.org/wiki/Special:FilePath/Sinhagadfort.jpg"
-                    alt="Sinhagad Fort"
-                    loading="lazy">
+                <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Sinhagadfort.jpg"
+                     alt="Sinhagad Fort" loading="lazy">
 
-                <h3
-                    data-en="Sinhagad Fort"
-                    data-mr="सिंहगड किल्ला"
-                    data-hi="सिंहगढ़ किला">
-                    Sinhagad Fort
-                </h3>
+                <h3 data-en="Sinhagad Fort" data-mr="सिंहगड किल्ला" data-hi="सिंहगढ़ किला">Sinhagad Fort</h3>
 
-                <p
-                    data-en="Location: Pune, Maharashtra"
-                    data-mr="ठिकाण: पुणे, महाराष्ट्र"
-                    data-hi="स्थान: पुणे, महाराष्ट्र">
+                <p data-en="Location: Pune, Maharashtra"
+                   data-mr="ठिकाण: पुणे, महाराष्ट्र"
+                   data-hi="स्थान: पुणे, महाराष्ट्र">
                     Location: Pune, Maharashtra
                 </p>
 
-                <button
-                    onclick="window.location.href='/fort/Sinhagad'"
-                    data-en="Explore More"
-                    data-mr="अधिक माहिती"
-                    data-hi="और जानें">
+                <button onclick="window.location.href='/fort/Sinhagad'"
+                        data-en="Explore More" data-mr="अधिक माहिती" data-hi="और जानें">
                     Explore More
                 </button>
 
-                <p>
-                    <small
-                        data-en="Photo: Wikimedia Commons"
-                        data-mr="छायाचित्र: विकिमीडिया कॉमन्स"
-                        data-hi="फोटो: विकिमीडिया कॉमन्स">
-                        Photo: Wikimedia Commons
-                    </small>
-                </p>
+                <p><small data-en="Photo: Wikimedia Commons" data-mr="छायाचित्र: विकिमीडिया कॉमन्स" data-hi="फोटो: विकिमीडिया कॉमन्स">Photo: Wikimedia Commons</small></p>
 
             </div>
 
             <!-- Rajgad -->
             <div class="fort-card">
 
-                <img
-                    src="https://commons.wikimedia.org/wiki/Special:FilePath/Rajgad_Fort_%2886768%29.jpg"
-                    alt="Rajgad Fort"
-                    loading="lazy">
+                <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Rajgad_Fort_%2886768%29.jpg"
+                     alt="Rajgad Fort" loading="lazy">
 
-                <h3
-                    data-en="Rajgad Fort"
-                    data-mr="राजगड किल्ला"
-                    data-hi="राजगढ़ किला">
-                    Rajgad Fort
-                </h3>
+                <h3 data-en="Rajgad Fort" data-mr="राजगड किल्ला" data-hi="राजगढ़ किला">Rajgad Fort</h3>
 
-                <p
-                    data-en="Location: Pune, Maharashtra"
-                    data-mr="ठिकाण: पुणे, महाराष्ट्र"
-                    data-hi="स्थान: पुणे, महाराष्ट्र">
+                <p data-en="Location: Pune, Maharashtra"
+                   data-mr="ठिकाण: पुणे, महाराष्ट्र"
+                   data-hi="स्थान: पुणे, महाराष्ट्र">
                     Location: Pune, Maharashtra
                 </p>
 
-                <button
-                    onclick="window.location.href='/fort/Rajgad'"
-                    data-en="Explore More"
-                    data-mr="अधिक माहिती"
-                    data-hi="और जानें">
+                <button onclick="window.location.href='/fort/Rajgad'"
+                        data-en="Explore More" data-mr="अधिक माहिती" data-hi="और जानें">
                     Explore More
                 </button>
 
-                <p>
-                    <small
-                        data-en="Photo: Wikimedia Commons"
-                        data-mr="छायाचित्र: विकिमीडिया कॉमन्स"
-                        data-hi="फोटो: विकिमीडिया कॉमन्स">
-                        Photo: Wikimedia Commons
-                    </small>
-                </p>
+                <p><small data-en="Photo: Wikimedia Commons" data-mr="छायाचित्र: विकिमीडिया कॉमन्स" data-hi="फोटो: विकिमीडिया कॉमन्स">Photo: Wikimedia Commons</small></p>
 
             </div>
 
             <!-- Torna -->
             <div class="fort-card">
 
-                <img
-                    src="https://commons.wikimedia.org/wiki/Special:FilePath/Torna_fort_view_from_Rajgad.jpg"
-                    alt="Torna Fort"
-                    loading="lazy">
+                <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Torna_fort_view_from_Rajgad.jpg"
+                     alt="Torna Fort" loading="lazy">
 
-                <h3
-                    data-en="Torna Fort"
-                    data-mr="तोरणा किल्ला"
-                    data-hi="तोरणा किला">
-                    Torna Fort
-                </h3>
+                <h3 data-en="Torna Fort" data-mr="तोरणा किल्ला" data-hi="तोरणा किला">Torna Fort</h3>
 
-                <p
-                    data-en="Location: Pune, Maharashtra"
-                    data-mr="ठिकाण: पुणे, महाराष्ट्र"
-                    data-hi="स्थान: पुणे, महाराष्ट्र">
+                <p data-en="Location: Pune, Maharashtra"
+                   data-mr="ठिकाण: पुणे, महाराष्ट्र"
+                   data-hi="स्थान: पुणे, महाराष्ट्र">
                     Location: Pune, Maharashtra
                 </p>
 
-                <button
-                    onclick="window.location.href='/fort/Torna'"
-                    data-en="Explore More"
-                    data-mr="अधिक माहिती"
-                    data-hi="और जानें">
+                <button onclick="window.location.href='/fort/Torna'"
+                        data-en="Explore More" data-mr="अधिक माहिती" data-hi="और जानें">
                     Explore More
                 </button>
 
-                <p>
-                    <small
-                        data-en="Photo: Wikimedia Commons"
-                        data-mr="छायाचित्र: विकिमीडिया कॉमन्स"
-                        data-hi="फोटो: विकिमीडिया कॉमन्स">
-                        Photo: Wikimedia Commons
-                    </small>
-                </p>
+                <p><small data-en="Photo: Wikimedia Commons" data-mr="छायाचित्र: विकिमीडिया कॉमन्स" data-hi="फोटो: विकिमीडिया कॉमन्स">Photo: Wikimedia Commons</small></p>
 
             </div>
 
@@ -249,7 +294,191 @@
 
     </section>
 
+    <!-- Floating SOS Button -->
+    <button class="sos-floating-button" id="openSOS" type="button">
+        🚨 SOS
+    </button>
+
+    <!-- SOS Modal -->
+    <div class="sos-modal" id="sosModal">
+
+        <div class="sos-modal-content">
+
+            <button class="sos-close" id="closeSOS" type="button">&times;</button>
+
+            <h2 data-en="🚨 Emergency SOS"
+                data-mr="🚨 आपत्कालीन मदत"
+                data-hi="🚨 आपातकालीन सहायता">
+                🚨 Emergency SOS
+            </h2>
+
+            <p data-en="If you are in danger, contact emergency services."
+               data-mr="तुम्ही धोक्यात असल्यास आपत्कालीन सेवांशी संपर्क साधा."
+               data-hi="यदि आप खतरे में हैं, तो आपातकालीन सेवाओं से संपर्क करें।">
+                If you are in danger, contact emergency services.
+            </p>
+
+            <a href="tel:112" class="sos-action sos-call"
+               data-en="📞 Call Emergency Number 112"
+               data-mr="📞 आपत्कालीन क्रमांक 112 वर कॉल करा"
+               data-hi="📞 आपातकालीन नंबर 112 पर कॉल करें">
+                📞 Call Emergency Number 112
+            </a>
+
+            <button class="sos-action sos-location" id="getSOSLocation"
+                    data-en="📍 Get My GPS Location"
+                    data-mr="📍 माझे GPS स्थान मिळवा"
+                    data-hi="📍 मेरी GPS लोकेशन प्राप्त करें">
+                📍 Get My GPS Location
+            </button>
+
+            <a href="#" target="_blank" rel="noopener"
+               id="openSOSMap"
+               class="sos-action sos-location"
+               style="display:none"
+               data-en="🗺️ Open My Location in Maps"
+               data-mr="🗺️ नकाशावर माझे स्थान उघडा"
+               data-hi="🗺️ मैप पर मेरी लोकेशन खोलें">
+                🗺️ Open My Location in Maps
+            </a>
+
+            <button class="sos-action sos-whatsapp" id="shareSOS"
+                    disabled
+                    style="opacity:0.5"
+                    data-en="🟢 Share Location on WhatsApp"
+                    data-mr="🟢 WhatsApp वर स्थान शेअर करा"
+                    data-hi="🟢 WhatsApp पर लोकेशन शेयर करें">
+                🟢 Share Location on WhatsApp
+            </button>
+
+            <p class="sos-status" id="sosStatus"
+               data-en="Click Get My GPS Location to find your current location."
+               data-mr="तुमचे सध्याचे स्थान शोधण्यासाठी GPS स्थान मिळवा वर क्लिक करा."
+               data-hi="अपनी वर्तमान लोकेशन जानने के लिए GPS लोकेशन प्राप्त करें पर क्लिक करें।">
+                Click Get My GPS Location to find your current location.
+            </p>
+
+            <p class="sos-note"
+               data-en="GPS requires location permission and HTTPS or localhost. SOS does not automatically contact rescue services."
+               data-mr="GPS साठी स्थान परवानगी आणि HTTPS किंवा localhost आवश्यक आहे. SOS आपोआप बचाव सेवांशी संपर्क करत नाही."
+               data-hi="GPS के लिए लोकेशन अनुमति और HTTPS या localhost जरूरी है। SOS अपने आप बचाव सेवाओं से संपर्क नहीं करता।">
+                GPS requires location permission and HTTPS or localhost. SOS does not automatically contact rescue services.
+            </p>
+
+        </div>
+
+    </div>
+
     <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+    <!-- SOS JavaScript -->
+    <script>
+    (function () {
+
+        const openButton = document.getElementById("openSOS");
+        const closeButton = document.getElementById("closeSOS");
+        const modal = document.getElementById("sosModal");
+        const locationButton = document.getElementById("getSOSLocation");
+        const mapButton = document.getElementById("openSOSMap");
+        const shareButton = document.getElementById("shareSOS");
+        const status = document.getElementById("sosStatus");
+
+        let currentLocationLink = "";
+
+        openButton.addEventListener("click", function () {
+            modal.style.display = "flex";
+        });
+
+        closeButton.addEventListener("click", function () {
+            modal.style.display = "none";
+        });
+
+        modal.addEventListener("click", function (event) {
+            if (event.target === modal) {
+                modal.style.display = "none";
+            }
+        });
+
+        locationButton.addEventListener("click", function () {
+
+            if (!navigator.geolocation) {
+                status.textContent = "GPS is not supported by this browser.";
+                return;
+            }
+
+            status.textContent = "Getting your GPS location...";
+            locationButton.disabled = true;
+
+            navigator.geolocation.getCurrentPosition(
+
+                function (position) {
+
+                    const latitude = position.coords.latitude;
+                    const longitude = position.coords.longitude;
+
+                    currentLocationLink =
+                        "https://www.google.com/maps?q=" +
+                        latitude + "," + longitude;
+
+                    mapButton.href = currentLocationLink;
+                    mapButton.style.display = "block";
+
+                    shareButton.disabled = false;
+                    shareButton.style.opacity = "1";
+
+                    status.textContent =
+                        "Location captured: " +
+                        latitude.toFixed(6) + ", " +
+                        longitude.toFixed(6);
+
+                    locationButton.disabled = false;
+                },
+
+                function (error) {
+
+                    const messages = {
+                        1: "Location permission denied. Please allow GPS access.",
+                        2: "Your location is currently unavailable.",
+                        3: "GPS request timed out. Please try again."
+                    };
+
+                    status.textContent =
+                        messages[error.code] || "Unable to get your location.";
+
+                    locationButton.disabled = false;
+                },
+
+                {
+                    enableHighAccuracy: true,
+                    timeout: 15000,
+                    maximumAge: 0
+                }
+
+            );
+
+        });
+
+        shareButton.addEventListener("click", function () {
+
+            if (!currentLocationLink) {
+                status.textContent = "Please get your GPS location first.";
+                return;
+            }
+
+            const message =
+                "EMERGENCY! I need help. My current GPS location is: " +
+                currentLocationLink +
+                "\nPlease contact me or send assistance.";
+
+            const whatsappURL =
+                "https://wa.me/?text=" + encodeURIComponent(message);
+
+            window.open(whatsappURL, "_blank", "noopener");
+
+        });
+
+    })();
+    </script>
 
 </body>
 </html>
